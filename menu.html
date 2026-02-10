@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>KR MODS - VIP MENU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- RESET & BASIC SETUP --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: #050505;
+            background-image: 
+                radial-gradient(circle at 50% 50%, #1a0000 0%, #000 70%);
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Rajdhani', sans-serif;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- LOGO SÓI SVG --- */
+        .wolf-logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px auto;
+            filter: drop-shadow(0 0 15px #ff0000);
+            animation: breathe 3s infinite ease-in-out;
+        }
+        
+        .wolf-path {
+            fill: #000;
+            stroke: #ff0000;
+            stroke-width: 2;
+        }
+
+        @keyframes breathe {
+            0%, 100% { filter: drop-shadow(0 0 10px #ff0000); }
+            50% { filter: drop-shadow(0 0 25px #ff3333); }
+        }
+
+        /* --- LOGIN PANEL --- */
+        #login-panel {
+            background: rgba(10, 10, 10, 0.95);
+            width: 450px;
+            padding: 40px;
+            border: 2px solid #330000;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.2);
+            text-align: center;
+            position: relative;
+            z-index: 100;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 36px;
+            color: #ff0000;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+            letter-spacing: 5px;
+        }
+
+        .input-box {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            background: #000;
+            border: 1px solid #333;
+            color: #ff0000;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #ff0000;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+        }
+
+        button.btn-main {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(180deg, #cc0000, #660000);
+            border: none;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 20px;
+            cursor: pointer;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            transition: 0.2s;
+        }
+
+        button.btn-main:hover {
+            background: linear-gradient(180deg, #ff0000, #990000);
+            transform: scale(1.02);
+            text-shadow: 0 0 10px white;
+        }
+
+        /* --- FLOATING OPEN BUTTON (ICON SÓI NHỎ) --- */
+        #floating-icon {
+            display: none; /* Ẩn mặc định, chỉ hiện sau login và tắt menu */
+            position: fixed;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 60px;
+            background: #000;
+            border: 2px solid #ff0000;
+            border-left: none;
+            border-radius: 0 30px 30px 0;
+            cursor: pointer;
+            z-index: 999;
+            box-shadow: 0 0 15px #ff0000;
+            transition: 0.3s;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #floating-icon:hover {
+            width: 70px;
+            box-shadow: 0 0 25px #ff0000;
+        }
+
+        #floating-icon svg {
+            width: 35px;
+            height: 35px;
+        }
+
+        /* --- MAIN MENU (DRAGGABLE) --- */
+        #menu-interface {
+            display: none;
+            position: absolute;
+            width: 800px;
+            height: 550px;
+            background: #080808;
+            border: 1px solid #ff0000;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.15);
+            border-radius: 5px;
+            /* display set by JS */
+            flex-direction: row;
+        }
+
+        .menu-header {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(90deg, #330000, #000);
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            border-top: 2px solid #ff0000;
+            border-radius: 5px 5px 0 0;
+            cursor: move;
+        }
+
+        .menu-header span {
+            font-family: 'Orbitron';
+            font-weight: bold;
+            color: #ff0000;
+        }
+
+        /* Nút Đóng Menu */
+        .close-btn {
+            margin-left: auto;
+            background: #cc0000;
+            color: white;
+            width: 25px;
+            height: 25px;
+            text-align: center;
+            line-height: 25px;
+            font-weight: bold;
+            font-family: sans-serif;
+            cursor: pointer;
+            border-radius: 3px;
+            box-shadow: 0 0 5px red;
+        }
+        .close-btn:hover {
+            background: #ff0000;
+        }
+
+        /* Sidebar & Content giữ nguyên */
+        .sidebar {
+            width: 200px;
+            background: #0f0f0f;
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            padding-top: 20px;
+        }
+
+        .tab-btn {
+            padding: 15px 20px;
+            color: #888;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            transition: 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .tab-btn:hover {
+            background: #1a1a1a;
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(90deg, #330000, transparent);
+            color: #ff0000;
+            border-left: 3px solid #ff0000;
+        }
+
+        .user-info {
+            margin-top: auto;
+            padding: 20px;
+            border-top: 1px solid #333;
+            font-size: 12px;
+            color: #555;
+            text-align: center;
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-image: linear-gradient(#111 1px, transparent 1px), linear-gradient(90deg, #111 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .content::-webkit-scrollbar { width: 8px; }
+        .content::-webkit-scrollbar-track { background: #000; }
+        .content::-webkit-scrollbar-thumb { background: #330000; border-radius: 4px; }
+
+        .feature-group { display: none; }
+        .feature-group.active { display: block; }
+
+        .group-title {
+            font-family: 'Orbitron';
+            color: #fff;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ff0000;
+            padding-bottom: 5px;
+            font-size: 20px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .hack-item {
+            background: #151515;
+            padding: 10px 15px;
+            border: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .hack-item:hover { border-color: #666; }
+
+        .hack-name { font-weight: 600; font-size: 16px; }
+
+        .toggle-switch {
+            position: relative;
+            width: 40px;
+            height: 20px;
+            background: #333;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            background: #888;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        input[type="checkbox"] { display: none; }
+        input[type="checkbox"]:checked + .toggle-switch { background: #ff0000; box-shadow: 0 0 10px #ff0000; }
+        input[type="checkbox"]:checked + .toggle-switch::after { left: 22px; background: #fff; }
+
+        #notify {
+            position: fixed;
+            top: 20px;
+            right: -300px;
+            background: #000;
+            color: #ff0000;
+            border: 1px solid #ff0000;
+            padding: 15px 25px;
+            font-family: 'Orbitron';
+            z-index: 1000;
+            transition: 0.5s;
+            box-shadow: 0 0 15px rgba(255,0,0,0.5);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="notify">SYSTEM READY</div>
+
+    <div id="floating-icon" onclick="openMenu()">
+        <svg viewBox="0 0 100 100">
+             <polygon fill="red" points="20,20 40,50 10,50 30,80 50,70 70,80 90,50 60,50 80,20 50,40" />
+        </svg>
+    </div>
+
+    <div id="login-panel">
+        <svg class="wolf-logo" viewBox="0 0 100 100">
+            <polygon class="wolf-path" points="20,20 40,50 10,50 30,80 50,70 70,80 90,50 60,50 80,20 50,40" />
+            <circle cx="35" cy="45" r="2" fill="red" />
+            <circle cx="65" cy="45" r="2" fill="red" />
+        </svg>
+
+        <h1>KR MODS</h1>
+        <div class="subtitle">PREMIUM CHEAT PROVIDER</div>
+        
+        <div class="input-box">
+            <input type="text" id="key-input" placeholder="ENTER LICENSE KEY">
+        </div>
+        <button class="btn-main" onclick="startHack()">INJECT CHEAT</button>
+        <div id="msg" style="color:red; margin-top:10px; font-weight:bold; height:20px;"></div>
+    </div>
+
+    <div id="menu-interface">
+        <div class="menu-header" id="drag-header">
+            <svg style="width:20px; height:20px; margin-right:10px;" viewBox="0 0 100 100">
+                <polygon fill="red" points="20,20 40,50 10,50 30,80 50,70 70,80 90,50 60,50 80,20 50,40" />
+            </svg>
+            <span>KR MODS [v4.5] - USER: HUGBU01</span>
+            
+            <div class="close-btn" onclick="closeMenu()">X</div>
+        </div>
+
+        <div class="sidebar">
+            <div class="tab-btn active" onclick="openTab(event, 'combat')">COMBAT</div>
+            <div class="tab-btn" onclick="openTab(event, 'visual')">VISUALS</div>
+            <div class="tab-btn" onclick="openTab(event, 'movement')">MOVEMENT</div>
+            <div class="tab-btn" onclick="openTab(event, 'misc')">MISC</div>
+            
+            <div class="user-info">
+                EXPIRE: LIFETIME<br>
+                HWID: PROTECTED
+            </div>
+        </div>
+
+        <div class="content">
+            <div id="combat" class="feature-group active">
+                <div class="group-title">AIM ASSIST</div>
+                <div class="feature-grid">
+                    <div class="hack-item">
+                        <span class="hack-name">MENU AUTO FULL ĐỎ</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('Auto Headshot')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                    <div class="hack-item">
+                        <span class="hack-name">AIM KILL (LOCK)</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('Aim Lock')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                    <div class="hack-item">
+                        <span class="hack-name">AIMBOT 360</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('Aimbot 360')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                    <div class="hack-item">
+                        <span class="hack-name">AUTO FIRE</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('Auto Fire')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="group-title" style="margin-top:20px;">BRUTAL</div>
+                <div class="feature-grid">
+                    <div class="hack-item">
+                        <span class="hack-name">KÉO ĐỊCH (MAGNET)</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('Magnet Enemy')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                    <div class="hack-item">
+                        <span class="hack-name">TELE KILL (AUTO)</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('Teleport Kill')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div id="visual" class="feature-group">
+                <div class="group-title">ESP PLAYER</div>
+                <div class="feature-grid">
+                    <div class="hack-item">
+                        <span class="hack-name">ĐỊNH VỊ (ESP LINE)</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('ESP Line')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                    <div class="hack-item">
+                        <span class="hack-name">ESP BOX 3D</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('ESP Box')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                    <div class="hack-item">
+                        <span class="hack-name">ESP NAME / DISTANCE</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('ESP Info')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                    <div class="hack-item">
+                        <span class="hack-name">SKELETON (XƯƠNG)</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('ESP Skeleton')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div id="movement" class="feature-group">
+                <div class="group-title">PLAYER MODS</div>
+                <div class="feature-grid">
+                    <div class="hack-item">
+                        <span class="hack-name">BAY (FLY HACK)</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('Fly Hack')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                    <div class="hack-item">
+                        <span class="hack-name">ĐỘN THỔ (UNDERGROUND)</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('Underground')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                    <div class="hack-item">
+                        <span class="hack-name">SPEED RUN X5</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('Speed Run')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                    <div class="hack-item">
+                        <span class="hack-name">VỪA ĐI VỪA ĂN MÁU</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('Run Medkit')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div id="misc" class="feature-group">
+                <div class="group-title">FUN & TROLL</div>
+                <div class="feature-grid">
+                    <div class="hack-item">
+                        <span class="hack-name">XOAY LIÊN HOÀN (SPIN)</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('Spin Bot')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                    <div class="hack-item">
+                        <span class="hack-name">GHOST MODE</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('Ghost Mode')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                    <div class="hack-item">
+                        <span class="hack-name">XÓA MAP (NO GRASS)</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('No Grass')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                    <div class="hack-item">
+                        <span class="hack-name">NIGHT MODE</span>
+                        <label>
+                            <input type="checkbox" onchange="toggle('Night Mode')">
+                            <div class="toggle-switch"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const validKey = "hugbu01";
+
+        function startHack() {
+            const input = document.getElementById('key-input').value;
+            const msg = document.getElementById('msg');
+            const loginPanel = document.getElementById('login-panel');
+            const menuInterface = document.getElementById('menu-interface');
+
+            if(input === validKey) {
+                msg.style.color = "#00ff00";
+                msg.innerText = "AUTHENTICATED...";
+                setTimeout(() => {
+                    loginPanel.style.display = "none";
+                    menuInterface.style.display = "flex";
+                    showNotify("WELCOME HUGBU01");
+                }, 1000);
+            } else {
+                msg.innerText = "WRONG KEY!";
+                document.getElementById('key-input').value = "";
+            }
+        }
+
+        // --- HÀM ĐÓNG / MỞ MENU ---
+        function closeMenu() {
+            document.getElementById('menu-interface').style.display = 'none';
+            document.getElementById('floating-icon').style.display = 'flex';
+        }
+
+        function openMenu() {
+            document.getElementById('floating-icon').style.display = 'none';
+            document.getElementById('menu-interface').style.display = 'flex';
+        }
+
+        // --- Xử lý chuyển Tab 
